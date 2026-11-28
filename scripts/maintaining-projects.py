@@ -7,7 +7,9 @@ Badges are written as SVG files under badges/ because GitHub strips inline
 """
 
 import base64
+import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -30,14 +32,37 @@ BLUE, GREY, ORANGE, RED = "005a9c", "555555", "a64000", "c62828"
 COLORS = {"success": BLUE, "unknown": GREY}
 # Corner radius in pixels at the badge's 20px height (shields.io's flat style uses 3).
 CORNER_RADIUS = 3
-# Logos that Simple Icons lacks or draws differently, kept in their own colours.
-# The Go gopher (mascot by Renee French, drawing by Takuya Ueda, CC BY 3.0) comes
-# from golang-samples/gopher-vector, pinned to a commit.
-COLOR_LOGOS = {
-    "Go": "https://raw.githubusercontent.com/golang-samples/gopher-vector/9fe99fbf17b019125bf649f8a921882b54e151a6/gopher-front.svg",
+# Languages shown as their mascot alone, at badge height, instead of a badge.
+# Each entry is the pinned drawing and the part of its canvas the mascot fills
+# (x, y, width, height in the drawing's own units), so no empty margin is kept.
+# Rust gets its official single-colour logo (Rust Foundation, CC BY 4.0,
+# https://creativecommons.org/licenses/by/4.0/) from rust-lang/rust-artwork; Ferris the
+# crab read as too wide at badge height. The Go gopher (mascot by Renee French, drawing
+# by Takuya Ueda, CC BY 3.0) comes from golang-samples/gopher-vector. Python has no
+# mascot, so it gets its two-snake logo (a Python Software Foundation trademark) from
+# the CPython repo. Just publishes its logo only as a PNG, so it comes from Simple Icons,
+# which traces the same design.
+MASCOTS = {
+    "Just": (LOGO_URL.format(slug="just"), (0, 0, 24, 24)),
+    "Python": (
+        "https://raw.githubusercontent.com/python/cpython/a32f37ed99a37d188897b6071020007ec91cdb29/PC/icons/logo.svg",
+        (0, 1, 238, 236),
+    ),
+    "Rust": (
+        "https://raw.githubusercontent.com/rust-lang/rust-artwork/7b54b6689dc310db2f301d7bcda847f016bd447c/logo/rust-logo-single-path.svg",
+        (0, 0, 27.781801, 27.781572),
+    ),
+    "Go": (
+        "https://raw.githubusercontent.com/golang-samples/gopher-vector/9fe99fbf17b019125bf649f8a921882b54e151a6/gopher-front.svg",
+        (8, 10, 201, 258),
+    ),
 }
-# The gopher is portrait, so it needs a narrower box than the default 13.
-ICON_WIDTHS = {"Go": 10}
+BADGE_HEIGHT = 20
+# Mascots are drawn this tall, centred in a badge-height canvas so they line up with the badges.
+MASCOT_HEIGHT = 20
+# Single-colour mascots, drawn once per GitHub theme in that theme's colour. GitHub
+# shows only the copy whose address ends in #gh-<theme>-mode-only for the reader's theme.
+THEMED = {language: {"dark": "#fff", "light": "#000"} for language in ("Just", "Rust")}
 RENDERED: dict[str, str] = {}
 START = "<!-- maintaining-projects:start -->"
 END = "<!-- maintaining-projects:end -->"
@@ -99,28 +124,79 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
-@cache
-def logo(language):
-    """Logo as a data URI, or None if there is no such logo.
-
-    Simple Icons logos are drawn white; those in COLOR_LOGOS keep their colours.
-    """
-    url = COLOR_LOGOS.get(language) or LOGO_URL.format(slug=quote(language.lower().replace(" ", ""), safe=""))
+def download_svg(url, what):
+    """The SVG at url from its root element on, or None (with a warning) if unavailable."""
     try:
         with urllib.request.urlopen(url, timeout=30) as response:
             svg = response.read().decode("utf-8")
     except (OSError, UnicodeDecodeError) as error:
-        print(f"warning: no logo for {language}: {error}", file=sys.stderr)
+        print(f"warning: no {what}: {error}", file=sys.stderr)
         return None
-    # Drop any XML prolog and comments an editor left in front of the root element.
-    start = svg.find("<svg ")
-    if start == -1:
-        print(f"warning: logo for {language} is not an SVG", file=sys.stderr)
+    # Drop any XML prolog, doctype and comments an editor left in front of the root element.
+    start = re.search(r"<svg\s", svg)
+    if start is None:
+        print(f"warning: {what} is not an SVG", file=sys.stderr)
         return None
-    svg = svg[start:]
-    if language not in COLOR_LOGOS:
-        svg = svg.replace("<svg ", '<svg fill="#fff" ', 1)
+    return svg[start.start():]
+
+
+def data_uri(svg):
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
+def recolor(svg, fill):
+    """Give a single-colour drawing (one without colours of its own) the colour fill."""
+    return f'<svg fill="{fill}" ' + svg[len("<svg"):].lstrip()
+
+
+@cache
+def logo(language):
+    """Simple Icons logo, drawn white, as a data URI, or None if there is no such logo."""
+    svg = download_svg(LOGO_URL.format(slug=quote(language.lower().replace(" ", ""), safe="")), f"logo for {language}")
+    return data_uri(recolor(svg, "#fff")) if svg else None
+
+
+@cache
+def mascot(language, fill, name):
+    """The language's mascot alone as a badge-height SVG, or None if unavailable.
+
+    fill recolours a single-colour mascot. The drawing is downloaded only when
+    badges/<name> is missing or was drawn with other settings, which a fingerprint
+    of them inside the file tells; delete the file to force a fresh download.
+    """
+    url, (x, y, width, height) = MASCOTS[language]
+    stamp = f"<!-- drawn from {hashlib.sha256(repr((url, x, y, width, height, fill, MASCOT_HEIGHT, BADGE_HEIGHT)).encode()).hexdigest()[:16]} -->"
+    existing = BADGES / name
+    if existing.exists() and stamp in (kept := existing.read_text(encoding="utf-8")):
+        return kept
+    svg = download_svg(url, f"mascot for {language}")
+    if svg is None:
+        return None
+    if fill:
+        svg = recolor(svg, fill)
+    # Place the whole drawing at its own size, then let the outer viewBox crop it to the mascot.
+    # The drawing's size is its viewBox, or failing that its plain width and height.
+    root = svg[:svg.find(">")]
+    canvas = re.search(r'viewBox="([^"]+)"', root)
+    plain_width = re.search(r'width="([\d.]+)"', root)
+    plain_height = re.search(r'height="([\d.]+)"', root)
+    if canvas:
+        left, top, full_width, full_height = canvas.group(1).replace(",", " ").split()
+    elif plain_width and plain_height:
+        left, top, full_width, full_height = "0", "0", plain_width.group(1), plain_height.group(1)
+    else:
+        print(f"warning: mascot for {language} has no viewBox or size", file=sys.stderr)
+        return None
+    # Empty space above and below, in the drawing's units, to pad the mascot out to badge height.
+    pad = height * (BADGE_HEIGHT - MASCOT_HEIGHT) / MASCOT_HEIGHT / 2
+    return (
+        f'<svg width="{MASCOT_HEIGHT * width / height:.1f}" height="{BADGE_HEIGHT}"'
+        f' viewBox="{x} {y - pad:g} {width} {height + 2 * pad:g}"'
+        ' xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img">'
+        f'<title>{language}</title>{stamp}'
+        f'<image x="{left}" y="{top}" width="{full_width}" height="{full_height}" xlink:href="{data_uri(svg)}"/>'
+        "</svg>"
+    )
 
 
 def label_only(svg):
@@ -144,7 +220,7 @@ def label_only(svg):
 
 
 def badge(name, alt, url, *, status, label=None, color=GREY, label_color=None, icon=None,
-          icon_width=None, drop_status=False):
+          drop_status=False):
     """Render one badge to badges/<name> (written later) and return its markdown.
 
     With drop_status the badge is just its label; pass status="" for it.
@@ -156,8 +232,6 @@ def badge(name, alt, url, *, status, label=None, color=GREY, label_color=None, i
         args.append(f"--label={label}")
     if icon:
         args.append(f"--icon={icon}")
-    if icon_width:
-        args.append(f"--icon-width={icon_width}")
     try:
         result = subprocess.run(args, capture_output=True, encoding="utf-8", check=True)
     except FileNotFoundError:
@@ -200,14 +274,32 @@ def row(project):
         f"{base}/actions/workflows/release.{extension}",
         label=age or "release", status=project["version"], color=color,
     )]
+    language_cell = ""
     if project["language"]:
         language = project["language"]
-        icon = logo(language)
-        badges.insert(0, badge(
-            f"language-{slug(language)}.svg", language, base, status=language,
-            # badgers-cli needs a label or an icon; fall back to a label if the logo is missing.
-            label=None if icon else "language", icon=icon, icon_width=ICON_WIDTHS.get(language),
-        ))
+        name = f"language-{slug(language)}.svg"
+        # Each copy of the mascot to draw, as (file name, colour, theme marker): one per
+        # theme for single-colour mascots, else one for both themes.
+        copies: list[tuple[str, str | None, str]] = []
+        if language in THEMED:
+            copies = [(name.replace(".svg", f"-{theme}.svg"), fill, f"#gh-{theme}-mode-only")
+                      for theme, fill in THEMED[language].items()]
+        elif language in MASCOTS:
+            copies = [(name, None, "")]
+        drawn = [(file, marker, drawing) for file, fill, marker in copies
+                 if (drawing := mascot(language, fill, file))]
+        if copies and len(drawn) == len(copies):
+            for file, marker, drawing in drawn:
+                RENDERED[file] = drawing
+                # No space between the copies: the hidden one would still leave it, off-centring the shown one.
+                language_cell += f"[![{language}]({BADGES.as_posix()}/{file}{marker})]({base})"
+        else:
+            icon = logo(language)
+            language_cell = badge(
+                name, language, base, status=language,
+                # badgers-cli needs a label or an icon; fall back to a label if the logo is missing.
+                label=None if icon else "language", icon=icon,
+            )
     if project["ci"] == "failure":
         # A plain red "CI": the colour says it failed, the alt text spells it out.
         badges.append(badge(
@@ -229,7 +321,30 @@ def row(project):
             f"{repo}-prs.svg", "Open pull requests", f"{base}/pulls",
             label="PRs", status=project["prs"], color=BLUE,
         ))
-    return f"| [{repo}]({base}) | {project['description']} | {' '.join(badges)} |"
+    return [f"[{repo}]({base})", language_cell, project["description"], " ".join(badges)]
+
+
+def widest(cells):
+    """Width in pixels of the widest badge image in any of the cells, or 0."""
+    names = re.findall(rf"\]\({re.escape(BADGES.as_posix())}/([^)#]+)[^)]*\)", " ".join(cells))
+    widths: list[float] = []
+    for name in names:
+        width = re.match(r'<svg width="([\d.]+)"', RENDERED[name])
+        if width is None:
+            raise RuntimeError(f"{name} does not start with its width")
+        widths.append(float(width.group(1)))
+    return max(widths, default=0)
+
+
+def title(text, width):
+    """A column title padded with non-breaking spaces to hold the column at least width pixels wide.
+
+    GitHub caps images at 100% of their column, and a column with only images in it
+    collapses to its title's width, squashing them. Text cannot shrink, so the padding
+    keeps the column open. Bold title text at GitHub's 14px runs about 3.8-4.2px per
+    space and at least two spaces' worth per letter, so both are counted low on purpose.
+    """
+    return text + "&nbsp;" * max(0, math.ceil(width / 3.8) - 2 * len(text))
 
 
 def main():
@@ -239,10 +354,13 @@ def main():
 
     rows = {repo: row(data[repo]) for repo in projects}
     tables = []
-    for title, repos in GROUPS.items():
+    for group, repos in GROUPS.items():
         ordered = sorted(repos, key=lambda repo: (data[repo]["date"], rows[repo]), reverse=True)
-        tables.extend([f"### {title}", "", "| Project | Description | Badges |", "| --- | --- | --- |"])
-        tables.extend(rows[repo] for repo in ordered)
+        language = title("", widest(rows[repo][1] for repo in repos))
+        badges = title("Badges", widest(rows[repo][3] for repo in repos))
+        # The unnamed second column holds the main language, centred.
+        tables.extend([f"### {group}", "", f"| Project | {language} | Description | {badges} |", "| --- | :---: | --- | --- |"])
+        tables.extend(f"| {' | '.join(rows[repo])} |" for repo in ordered)
         tables.append("")
 
     original = README.read_text(encoding="utf-8")
