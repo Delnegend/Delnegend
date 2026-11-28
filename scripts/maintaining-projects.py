@@ -25,6 +25,12 @@ OWNER = os.environ.get("OWNER", "Delnegend")
 README = Path(os.environ.get("README", "README.md"))
 BADGES = Path(os.environ.get("BADGES", "badges"))
 BADGERS = os.environ.get("BADGERS_CLI", "badgers-cli")
+# Full address of the badges folder, for the images that switch with the GitHub theme:
+# with repo-relative paths github.com showed both the dark and the light copy, while the
+# full raw.githubusercontent.com addresses used by the stats images at the top of the
+# README switch correctly. This repo is the profile repo (named after its owner) and its
+# default branch is main.
+RAW_BADGES = f"https://raw.githubusercontent.com/{OWNER}/{OWNER}/main/{BADGES.as_posix()}"
 # Logos come from Simple Icons (the set shields.io draws from), pinned so a new
 # release of it cannot change the badges unannounced.
 LOGO_URL = "https://raw.githubusercontent.com/simple-icons/simple-icons/16.38.1/icons/{slug}.svg"
@@ -292,7 +298,9 @@ def row(project):
             for file, marker, drawing in drawn:
                 RENDERED[file] = drawing
                 # No space between the copies: the hidden one would still leave it, off-centring the shown one.
-                language_cell += f"[![{language}]({BADGES.as_posix()}/{file}{marker})]({base})"
+                # Theme copies need the full address (see RAW_BADGES); the others can stay relative.
+                folder = RAW_BADGES if marker else BADGES.as_posix()
+                language_cell += f"[![{language}]({folder}/{file}{marker})]({base})"
         else:
             icon = logo(language)
             language_cell = badge(
@@ -326,7 +334,7 @@ def row(project):
 
 def widest(cells):
     """Width in pixels of the widest badge image in any of the cells, or 0."""
-    names = re.findall(rf"\]\({re.escape(BADGES.as_posix())}/([^)#]+)[^)]*\)", " ".join(cells))
+    names = re.findall(rf"\]\((?:{re.escape(RAW_BADGES)}|{re.escape(BADGES.as_posix())})/([^)#]+)[^)]*\)", " ".join(cells))
     widths: list[float] = []
     for name in names:
         width = re.match(r'<svg width="([\d.]+)"', RENDERED[name])
