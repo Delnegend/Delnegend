@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import quote
 
 OWNER = os.environ.get("OWNER", "Delnegend")
@@ -32,37 +33,41 @@ BLUE, GREY, ORANGE, RED = "005a9c", "555555", "a64000", "c62828"
 COLORS = {"success": BLUE, "unknown": GREY}
 # Corner radius in pixels at the badge's 20px height (shields.io's flat style uses 3).
 CORNER_RADIUS = 3
-# Languages shown as their mascot alone, at badge height, instead of a badge.
-# Each entry is the pinned drawing and the part of its canvas the mascot fills
-# (x, y, width, height in the drawing's own units), so no empty margin is kept.
-# Rust gets its official single-colour logo (Rust Foundation, CC BY 4.0,
-# https://creativecommons.org/licenses/by/4.0/) from rust-lang/rust-artwork; Ferris the
-# crab read as too wide at badge height. The Go gopher (mascot by Renee French, drawing
-# by Takuya Ueda, CC BY 3.0) comes from golang-samples/gopher-vector. Python has no
-# mascot, so it gets its two-snake logo (a Python Software Foundation trademark) from
-# the CPython repo. Just publishes its logo only as a PNG, so it comes from Simple Icons,
-# which traces the same design.
-MASCOTS = {
-    "Just": (LOGO_URL.format(slug="just"), (0, 0, 24, 24)),
-    "Python": (
-        "https://raw.githubusercontent.com/python/cpython/a32f37ed99a37d188897b6071020007ec91cdb29/PC/icons/logo.svg",
-        (0, 1, 238, 236),
-    ),
-    "Rust": (
-        "https://raw.githubusercontent.com/rust-lang/rust-artwork/7b54b6689dc310db2f301d7bcda847f016bd447c/logo/rust-logo-single-path.svg",
-        (0, 0, 27.781801, 27.781572),
-    ),
-    "Go": (
+BADGE_HEIGHT = 20
+# A language's icon sits alone in a badge this tall, with ICON_PADDING on each side.
+ICON_HEIGHT = 14
+ICON_PADDING = 6
+
+
+class Icon(NamedTuple):
+    """How to draw a language's badge: its icon alone on a coloured background."""
+
+    url: str  # the pinned drawing
+    crop: tuple[float, float, float, float]  # the part of its canvas the icon fills (x, y, width, height), so no margin is kept
+    background: str  # the badge colour, the language's own
+    fill: str | None  # recolours a single-colour drawing; None keeps the drawing's own colours
+
+
+# Backgrounds are the languages' brand colours from Simple Icons (Go's, 00ADD8, is made a
+# little darker so the light-blue gopher stands out). Rust and Just are drawn white on them.
+# Rust uses its official single-colour logo (Rust Foundation, CC BY 4.0,
+# https://creativecommons.org/licenses/by/4.0/) from rust-lang/rust-artwork; Just publishes
+# its logo only as a PNG, so it comes from Simple Icons, which traces the same design, as
+# does Python's snake silhouette. Go keeps its gopher (mascot by Renee French, drawing by
+# Takuya Ueda, CC BY 3.0, from golang-samples/gopher-vector) in its own colours, as Simple
+# Icons only has the "GO" wordmark. Languages not listed get a badge with their name.
+ICONS = {
+    "Go": Icon(
         "https://raw.githubusercontent.com/golang-samples/gopher-vector/9fe99fbf17b019125bf649f8a921882b54e151a6/gopher-front.svg",
-        (8, 10, 201, 258),
+        (8, 10, 201, 258), "0099BF", None,
+    ),
+    "Just": Icon(LOGO_URL.format(slug="just"), (0, 0, 24, 24), "000000", "#fff"),
+    "Python": Icon(LOGO_URL.format(slug="python"), (0, 0, 24, 24), "3776AB", "#fff"),
+    "Rust": Icon(
+        "https://raw.githubusercontent.com/rust-lang/rust-artwork/7b54b6689dc310db2f301d7bcda847f016bd447c/logo/rust-logo-single-path.svg",
+        (0, 0, 27.781801, 27.781572), "000000", "#fff",
     ),
 }
-BADGE_HEIGHT = 20
-# Mascots are drawn this tall, centred in a badge-height canvas so they line up with the badges.
-MASCOT_HEIGHT = 20
-# Single-colour mascots, drawn once per GitHub theme in that theme's colour. GitHub
-# shows only the copy whose address ends in #gh-<theme>-mode-only for the reader's theme.
-THEMED = {language: {"dark": "#fff", "light": "#000"} for language in ("Just", "Rust")}
 RENDERED: dict[str, str] = {}
 START = "<!-- maintaining-projects:start -->"
 END = "<!-- maintaining-projects:end -->"
@@ -157,24 +162,25 @@ def logo(language):
 
 
 @cache
-def mascot(language, fill, name):
-    """The language's mascot alone as a badge-height SVG, or None if unavailable.
+def icon_badge(language, name):
+    """The language's icon alone on a badge in the language's colour, or None if unavailable.
 
-    fill recolours a single-colour mascot. The drawing is downloaded only when
-    badges/<name> is missing or was drawn with other settings, which a fingerprint
-    of them inside the file tells; delete the file to force a fresh download.
+    The drawing is downloaded only when badges/<name> is missing or was drawn with
+    other settings, which a fingerprint of them inside the file tells; delete the
+    file to force a fresh download.
     """
-    url, (x, y, width, height) = MASCOTS[language]
-    stamp = f"<!-- drawn from {hashlib.sha256(repr((url, x, y, width, height, fill, MASCOT_HEIGHT, BADGE_HEIGHT)).encode()).hexdigest()[:16]} -->"
+    icon = ICONS[language]
+    settings = (icon, ICON_HEIGHT, ICON_PADDING, BADGE_HEIGHT, CORNER_RADIUS)
+    stamp = f"<!-- drawn from {hashlib.sha256(repr(settings).encode()).hexdigest()[:16]} -->"
     existing = BADGES / name
     if existing.exists() and stamp in (kept := existing.read_text(encoding="utf-8")):
         return kept
-    svg = download_svg(url, f"mascot for {language}")
+    svg = download_svg(icon.url, f"icon for {language}")
     if svg is None:
         return None
-    if fill:
-        svg = recolor(svg, fill)
-    # Place the whole drawing at its own size, then let the outer viewBox crop it to the mascot.
+    if icon.fill:
+        svg = recolor(svg, icon.fill)
+    # The drawing is placed at its own size inside a nested <svg>, which crops it to the icon.
     # The drawing's size is its viewBox, or failing that its plain width and height.
     root = svg[:svg.find(">")]
     canvas = re.search(r'viewBox="([^"]+)"', root)
@@ -185,17 +191,21 @@ def mascot(language, fill, name):
     elif plain_width and plain_height:
         left, top, full_width, full_height = "0", "0", plain_width.group(1), plain_height.group(1)
     else:
-        print(f"warning: mascot for {language} has no viewBox or size", file=sys.stderr)
+        print(f"warning: icon for {language} has no viewBox or size", file=sys.stderr)
         return None
-    # Empty space above and below, in the drawing's units, to pad the mascot out to badge height.
-    pad = height * (BADGE_HEIGHT - MASCOT_HEIGHT) / MASCOT_HEIGHT / 2
+    x, y, width, height = icon.crop
+    icon_width = ICON_HEIGHT * width / height
+    badge_width = round(icon_width + 2 * ICON_PADDING, 1)
+    # Badges are drawn at 10 units to the pixel, as badgers-cli does, so the rounded corners match.
     return (
-        f'<svg width="{MASCOT_HEIGHT * width / height:.1f}" height="{BADGE_HEIGHT}"'
-        f' viewBox="{x} {y - pad:g} {width} {height + 2 * pad:g}"'
+        f'<svg width="{badge_width:g}" height="{BADGE_HEIGHT}" viewBox="0 0 {badge_width * 10:g} {BADGE_HEIGHT * 10}"'
         ' xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img">'
         f'<title>{language}</title>{stamp}'
+        f'<defs><mask id="rounded"><rect rx="{CORNER_RADIUS * 10}" ry="{CORNER_RADIUS * 10}" width="{badge_width * 10:g}" height="{BADGE_HEIGHT * 10}" fill="#fff"/></mask></defs>'
+        f'<rect mask="url(#rounded)" fill="#{icon.background}" width="{badge_width * 10:g}" height="{BADGE_HEIGHT * 10}"/>'
+        f'<svg x="{ICON_PADDING * 10}" y="{(BADGE_HEIGHT - ICON_HEIGHT) * 5:g}" width="{icon_width * 10:.1f}" height="{ICON_HEIGHT * 10}" viewBox="{x} {y} {width} {height}">'
         f'<image x="{left}" y="{top}" width="{full_width}" height="{full_height}" xlink:href="{data_uri(svg)}"/>'
-        "</svg>"
+        "</svg></svg>"
     )
 
 
@@ -269,40 +279,26 @@ def row(project):
         days = int((datetime.now(UTC) - published).total_seconds() / 86400)
         age = "today" if days == 0 else f"{days}d ago"
     label = f"{project['version']} · {age}" if age else project["version"]
-    badges = [badge(
-        f"{repo}-release.svg", f"Release {label}: {project['release']}",
-        f"{base}/actions/workflows/release.{extension}",
-        label=age or "release", status=project["version"], color=color,
-    )]
-    language_cell = ""
+    badges = []
     if project["language"]:
         language = project["language"]
         name = f"language-{slug(language)}.svg"
-        # Each copy of the mascot to draw, as (file name, colour, theme marker): one per
-        # theme for single-colour mascots, else one for both themes.
-        copies: list[tuple[str, str | None, str]] = []
-        if language in THEMED:
-            copies = [(name.replace(".svg", f"-{theme}.svg"), fill, f"#gh-{theme}-mode-only")
-                      for theme, fill in THEMED[language].items()]
-        elif language in MASCOTS:
-            copies = [(name, None, "")]
-        drawn = [(file, marker, drawing) for file, fill, marker in copies
-                 if (drawing := mascot(language, fill, file))]
-        if copies and len(drawn) == len(copies):
-            for file, marker, drawing in drawn:
-                RENDERED[file] = drawing
-                # No space between the copies: the hidden one would still leave it, off-centring the shown one.
-                # github.com hides a themed image by the address of the link around it, not by
-                # the image's own address (it adds such a link itself only to images that are
-                # not already inside one), so the marker goes on the link.
-                language_cell += f"[![{language}]({BADGES.as_posix()}/{file})]({base}{marker})"
+        drawing = icon_badge(language, name) if language in ICONS else None
+        if drawing:
+            RENDERED[name] = drawing
+            badges.append(f"[![{language}]({BADGES.as_posix()}/{name})]({base})")
         else:
             icon = logo(language)
-            language_cell = badge(
+            badges.append(badge(
                 name, language, base, status=language,
                 # badgers-cli needs a label or an icon; fall back to a label if the logo is missing.
                 label=None if icon else "language", icon=icon,
-            )
+            ))
+    badges.append(badge(
+        f"{repo}-release.svg", f"Release {label}: {project['release']}",
+        f"{base}/actions/workflows/release.{extension}",
+        label=age or "release", status=project["version"], color=color,
+    ))
     if project["ci"] == "failure":
         # A plain red "CI": the colour says it failed, the alt text spells it out.
         badges.append(badge(
@@ -324,7 +320,7 @@ def row(project):
             f"{repo}-prs.svg", "Open pull requests", f"{base}/pulls",
             label="PRs", status=project["prs"], color=BLUE,
         ))
-    return [f"[{repo}]({base})", language_cell, project["description"], " ".join(badges)]
+    return [f"[{repo}]({base})", project["description"], " ".join(badges)]
 
 
 def widest(cells):
@@ -359,10 +355,8 @@ def main():
     tables = []
     for group, repos in GROUPS.items():
         ordered = sorted(repos, key=lambda repo: (data[repo]["date"], rows[repo]), reverse=True)
-        language = title("", widest(rows[repo][1] for repo in repos))
-        badges = title("Badges", widest(rows[repo][3] for repo in repos))
-        # The unnamed second column holds the main language, centred.
-        tables.extend([f"### {group}", "", f"| Project | {language} | Description | {badges} |", "| --- | :---: | --- | --- |"])
+        badges = title("Badges", widest(rows[repo][2] for repo in repos))
+        tables.extend([f"### {group}", "", f"| Project | Description | {badges} |", "| --- | --- | --- |"])
         tables.extend(f"| {' | '.join(rows[repo])} |" for repo in ordered)
         tables.append("")
 
