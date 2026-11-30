@@ -74,9 +74,9 @@ END = "<!-- maintaining-projects:end -->"
 GROUPS = {
     "Apps": ["artefact", "differ", "freshdesk"],
     "Services": [
-        "dpi-proxy", "hath-server-container",
+        "dpi-proxy", "hath-server-container", "headless-brave",
         "l4d2-server-container", "mikrotik-mcp-server", "rsRPC",
-        "segotep-digital", "zero-g",
+        "segotep-digital", "terraria-server-container", "zero-g",
     ],
     "Libraries": ["axum-auth-gate"],
 }
