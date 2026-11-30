@@ -41,4 +41,11 @@ Building software I use.
 | --- | --- | --- |
 | [axum-auth-gate](https://github.com/Delnegend/axum-auth-gate) | Basic and OIDC authentication middleware for Axum routers | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/axum-auth-gate) [![Release v0.1.1 · 14d ago: success](badges/axum-auth-gate-release.svg)](https://github.com/Delnegend/axum-auth-gate/actions/workflows/release.yml) [![Open pull requests](badges/axum-auth-gate-prs.svg)](https://github.com/Delnegend/axum-auth-gate/pulls) |
 
+### Plugins
+
+| Project | Description | Badges |
+| --- | --- | --- |
+| [opencode-mempalace](https://github.com/Delnegend/opencode-mempalace) | OpenCode plugin for MemPalace memory recall | - |
+| [opencode-models-discovery](https://github.com/Delnegend/opencode-models-discovery) | OpenCode plugin for discovering OpenAI-compatible models | - |
+
 <!-- maintaining-projects:end -->

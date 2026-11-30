@@ -48,8 +48,10 @@ class Icon(NamedTuple):
     fill: str | None  # recolours a single-colour drawing; None keeps the drawing's own colours
 
 
-# Backgrounds are the languages' brand colours from Simple Icons (Go's, 00ADD8, is made a
-# little darker so the light-blue gopher stands out). Rust and Just are drawn white on them.
+# Backgrounds are the languages' brand colours from Simple Icons, except Go's (00ADD8, made
+# a little darker so the light-blue gopher stands out) and Rust's (Ferris the crab's
+# orange-red, F74C00, from rustacean.net, as Rust's own brand colour is black). Rust and
+# Just are drawn white on them.
 # Rust uses its official single-colour logo (Rust Foundation, CC BY 4.0,
 # https://creativecommons.org/licenses/by/4.0/) from rust-lang/rust-artwork; Just publishes
 # its logo only as a PNG, so it comes from Simple Icons, which traces the same design, as
@@ -65,7 +67,7 @@ ICONS = {
     "Python": Icon(LOGO_URL.format(slug="python"), (0, 0, 24, 24), "3776AB", "#fff"),
     "Rust": Icon(
         "https://raw.githubusercontent.com/rust-lang/rust-artwork/7b54b6689dc310db2f301d7bcda847f016bd447c/logo/rust-logo-single-path.svg",
-        (0, 0, 27.781801, 27.781572), "000000", "#fff",
+        (0, 0, 27.781801, 27.781572), "F74C00", "#fff",
     ),
 }
 RENDERED: dict[str, str] = {}
@@ -79,6 +81,7 @@ GROUPS = {
         "segotep-digital", "terraria-server-container", "zero-g",
     ],
     "Libraries": ["axum-auth-gate"],
+    "Plugins": ["opencode-mempalace", "opencode-models-discovery"],
 }
 QUERY = """query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
@@ -104,7 +107,12 @@ def collect(repo):
     branch = quote(details["default_branch"], safe="")
 
     def conclusion(workflow):
-        runs = api(f"{path}/actions/workflows/{workflow}.{extension}/runs?branch={branch}&status=completed&per_page=1")["workflow_runs"]
+        try:
+            runs = api(f"{path}/actions/workflows/{workflow}.{extension}/runs?branch={branch}&status=completed&per_page=1")["workflow_runs"]
+        except subprocess.CalledProcessError as error:
+            if "HTTP 404" in error.stderr:
+                return "unknown"
+            raise
         return (runs[0]["conclusion"] or "unknown") if runs else "unknown"
 
     try:
