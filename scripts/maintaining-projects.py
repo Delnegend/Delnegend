@@ -34,9 +34,11 @@ COLORS = {"success": BLUE, "unknown": GREY}
 # Corner radius in pixels at the badge's 20px height (shields.io's flat style uses 3).
 CORNER_RADIUS = 3
 BADGE_HEIGHT = 20
-# A language's icon sits alone in a badge this tall, with ICON_PADDING on each side.
+# A language's icon sits alone, centred, in a badge this tall and wide (wider only if an
+# icon would come closer than ICON_PADDING to the sides), so all language badges match.
 ICON_HEIGHT = 14
 ICON_PADDING = 6
+ICON_BADGE_WIDTH = 26
 
 
 class Icon(NamedTuple):
@@ -178,7 +180,7 @@ def icon_badge(language, name):
     file to force a fresh download.
     """
     icon = ICONS[language]
-    settings = (icon, ICON_HEIGHT, ICON_PADDING, BADGE_HEIGHT, CORNER_RADIUS)
+    settings = (icon, ICON_HEIGHT, ICON_PADDING, ICON_BADGE_WIDTH, BADGE_HEIGHT, CORNER_RADIUS)
     stamp = f"<!-- drawn from {hashlib.sha256(repr(settings).encode()).hexdigest()[:16]} -->"
     existing = BADGES / name
     if existing.exists() and stamp in (kept := existing.read_text(encoding="utf-8")):
@@ -203,7 +205,7 @@ def icon_badge(language, name):
         return None
     x, y, width, height = icon.crop
     icon_width = ICON_HEIGHT * width / height
-    badge_width = round(icon_width + 2 * ICON_PADDING, 1)
+    badge_width = max(ICON_BADGE_WIDTH, round(icon_width + 2 * ICON_PADDING, 1))
     # Badges are drawn at 10 units to the pixel, as badgers-cli does, so the rounded corners match.
     return (
         f'<svg width="{badge_width:g}" height="{BADGE_HEIGHT}" viewBox="0 0 {badge_width * 10:g} {BADGE_HEIGHT * 10}"'
@@ -211,7 +213,7 @@ def icon_badge(language, name):
         f'<title>{language}</title>{stamp}'
         f'<defs><mask id="rounded"><rect rx="{CORNER_RADIUS * 10}" ry="{CORNER_RADIUS * 10}" width="{badge_width * 10:g}" height="{BADGE_HEIGHT * 10}" fill="#fff"/></mask></defs>'
         f'<rect mask="url(#rounded)" fill="#{icon.background}" width="{badge_width * 10:g}" height="{BADGE_HEIGHT * 10}"/>'
-        f'<svg x="{ICON_PADDING * 10}" y="{(BADGE_HEIGHT - ICON_HEIGHT) * 5:g}" width="{icon_width * 10:.1f}" height="{ICON_HEIGHT * 10}" viewBox="{x} {y} {width} {height}">'
+        f'<svg x="{(badge_width - icon_width) * 5:.1f}" y="{(BADGE_HEIGHT - ICON_HEIGHT) * 5:g}" width="{icon_width * 10:.1f}" height="{ICON_HEIGHT * 10}" viewBox="{x} {y} {width} {height}">'
         f'<image x="{left}" y="{top}" width="{full_width}" height="{full_height}" xlink:href="{data_uri(svg)}"/>'
         "</svg></svg>"
     )
