@@ -59,7 +59,10 @@ class Icon(NamedTuple):
 # its logo only as a PNG, so it comes from Simple Icons, which traces the same design, as
 # does Python's snake silhouette. Go keeps its gopher (mascot by Renee French, drawing by
 # Takuya Ueda, CC BY 3.0, from golang-samples/gopher-vector) in its own colours, as Simple
-# Icons only has the "GO" wordmark. Languages not listed get a badge with their name.
+# Icons only has the "GO" wordmark. TypeScript keeps its official logo (Microsoft, CC BY 4.0,
+# from microsoft/TypeScript-Website): a square in the badge's own blue, so only the white
+# "TS" shows, cropped to a square around the letters, which sit low in the full logo.
+# Languages not listed get a badge with their name.
 ICONS = {
     "Go": Icon(
         "https://raw.githubusercontent.com/golang-samples/gopher-vector/9fe99fbf17b019125bf649f8a921882b54e151a6/gopher-front.svg",
@@ -70,6 +73,10 @@ ICONS = {
     "Rust": Icon(
         "https://raw.githubusercontent.com/rust-lang/rust-artwork/7b54b6689dc310db2f301d7bcda847f016bd447c/logo/rust-logo-single-path.svg",
         (0, 0, 27.781801, 27.781572), "F74C00", "#fff",
+    ),
+    "TypeScript": Icon(
+        "https://raw.githubusercontent.com/microsoft/TypeScript-Website/bfee36f956e2f15cc48b5a10516dfd857a1607ba/packages/typescriptlang-org/static/branding/ts-logo-512.svg",
+        (118, 178, 352, 352), "3178C6", None,
     ),
 }
 RENDERED: dict[str, str] = {}
