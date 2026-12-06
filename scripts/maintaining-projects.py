@@ -85,7 +85,7 @@ END = "<!-- maintaining-projects:end -->"
 GROUPS = {
     "Apps": ["artefact", "differ", "freshdesk"],
     "Services": [
-        "dpi-proxy", "hath-server-container", "headless-brave",
+        "dpi-proxy", "ferrdp", "hath-server-container", "headless-brave",
         "l4d2-server-container", "mikrotik-mcp-server", "rsRPC",
         "segotep-digital", "terraria-server-container", "zero-g",
     ],
