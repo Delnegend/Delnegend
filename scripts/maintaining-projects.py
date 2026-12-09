@@ -90,7 +90,7 @@ GROUPS = {
         "segotep-digital", "terraria-server-container", "zero-g",
     ],
     "Libraries": ["axum-auth-gate"],
-    "Plugins": ["opencode-mempalace", "opencode-models-discovery"],
+    "Plugins & Extensions": ["opencode-mempalace", "opencode-models-discovery", "polycarbonchat"],
 }
 QUERY = """query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
