@@ -20,6 +20,7 @@ Building software I use.
 | [artefact](https://github.com/Delnegend/artefact) | Remove JPEG compression artefacts with a Rust rewrite of jpeg2png (native CLI + WebGPU/WASM in the browser) | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/artefact) [![Release v1.1.2 · today: success](badges/artefact-release.svg)](https://github.com/Delnegend/artefact/actions/workflows/release.yml) [![Open issues](badges/artefact-issues.svg)](https://github.com/Delnegend/artefact/issues) |
 | [freshdesk](https://github.com/Delnegend/freshdesk) | Freshdesk API client and CLI in Rust: tickets, TOTP agent login, quarterly SLA reports | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/freshdesk) [![Release v0.2.7 · today: success](badges/freshdesk-release.svg)](https://github.com/Delnegend/freshdesk/actions/workflows/release.yml) |
 | [differ](https://github.com/Delnegend/differ) | Diff sequences of near-identical images into a base plus tiny difference files | [![Go](badges/language-go.svg)](https://github.com/Delnegend/differ) [![Release v1.1.6 · 8d ago: success](badges/differ-release.svg)](https://github.com/Delnegend/differ/actions/workflows/release.yml) |
+| [stencil](https://github.com/Delnegend/stencil) | - | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/stencil) [![Release v1.4.0 · 5d ago: success](badges/stencil-release.svg)](https://github.com/Delnegend/stencil/actions/workflows/release.yml) |
 
 ### Services
 

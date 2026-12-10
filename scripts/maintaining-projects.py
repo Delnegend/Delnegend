@@ -83,7 +83,7 @@ RENDERED: dict[str, str] = {}
 START = "<!-- maintaining-projects:start -->"
 END = "<!-- maintaining-projects:end -->"
 GROUPS = {
-    "Apps": ["artefact", "differ", "freshdesk"],
+    "Apps": ["artefact", "differ", "freshdesk", "stencil"],
     "Services": [
         "dpi-proxy", "ferrdp", "hath-server-container", "headless-brave",
         "l4d2-server-container", "mikrotik-mcp-server", "rsRPC",
