@@ -113,11 +113,12 @@ def collect(repo):
     details = api(path)
     counts = api("graphql", "-f", f"owner={OWNER}", "-f", f"name={repo}", "-f", f"query={QUERY}")["data"]["repository"]
     extension = "yaml" if repo == "l4d2-server-container" else "yml"
+    deps_workflow = "updates.yml" if repo == "l4d2-server-container" else "deps.yml"
     branch = quote(details["default_branch"], safe="")
 
     def conclusion(workflow):
         try:
-            runs = api(f"{path}/actions/workflows/{workflow}.{extension}/runs?branch={branch}&status=completed&per_page=1")["workflow_runs"]
+            runs = api(f"{path}/actions/workflows/{workflow}/runs?branch={branch}&status=completed&per_page=1")["workflow_runs"]
         except subprocess.CalledProcessError as error:
             if "HTTP 404" in error.stderr:
                 return "unknown"
@@ -136,7 +137,8 @@ def collect(repo):
         "repo": repo, "description": details["description"] or "-",
         "version": version, "date": date or "", "extension": extension,
         "language": counts["primaryLanguage"]["name"] if counts["primaryLanguage"] else None,
-        "ci": conclusion("ci"), "release": conclusion("release"),
+        "ci": conclusion(f"ci.{extension}"), "release": conclusion(f"release.{extension}"),
+        "deps": conclusion(deps_workflow), "deps_workflow": deps_workflow,
         "issues": counts["issues"]["totalCount"],
         "prs": counts["pullRequests"]["totalCount"],
     }
@@ -326,6 +328,12 @@ def row(project):
         badges.append(badge(
             f"{repo}-ci.svg", f"CI: {project['ci']}", f"{base}/actions/workflows/ci.{extension}",
             label="CI", status=project["ci"], color=COLORS.get(project["ci"], ORANGE),
+        ))
+    if project["deps"] == "failure":
+        badges.append(badge(
+            f"{repo}-deps.svg", "Dependency upgrades: failure",
+            f"{base}/actions/workflows/{project['deps_workflow']}",
+            label="Deps", status="", color=RED, label_color=RED, drop_status=True,
         ))
     if project["issues"]:
         badges.append(badge(
