@@ -112,7 +112,7 @@ def collect(repo):
     path = f"repos/{OWNER}/{repo}"
     details = api(path)
     counts = api("graphql", "-f", f"owner={OWNER}", "-f", f"name={repo}", "-f", f"query={QUERY}")["data"]["repository"]
-    extension = "yaml" if repo == "l4d2-server-container" else "yml"
+    extension = "yml"
     deps_workflow = "updates.yml" if repo == "l4d2-server-container" else "deps.yml"
     branch = quote(details["default_branch"], safe="")
 
