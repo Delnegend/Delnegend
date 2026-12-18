@@ -17,7 +17,7 @@ Building software I use.
 
 | Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- | --- |
-| [stencil](https://github.com/Delnegend/stencil) | - | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/stencil) [![Release v1.7.1 · 3d ago: success](badges/stencil-release.svg)](https://github.com/Delnegend/stencil/actions/workflows/release.yml) |
+| [stencil](https://github.com/Delnegend/stencil) | - | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/stencil) [![Release v1.7.1 · 4d ago: success](badges/stencil-release.svg)](https://github.com/Delnegend/stencil/actions/workflows/release.yml) |
 | [artefact](https://github.com/Delnegend/artefact) | Remove JPEG compression artefacts with a Rust rewrite of jpeg2png (native CLI + WebGPU/WASM in the browser) | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/artefact) [![Release v1.1.2 · 5d ago: success](badges/artefact-release.svg)](https://github.com/Delnegend/artefact/actions/workflows/release.yml) [![Open issues](badges/artefact-issues.svg)](https://github.com/Delnegend/artefact/issues) |
 | [freshdesk](https://github.com/Delnegend/freshdesk) | Freshdesk API client and CLI in Rust: tickets, TOTP agent login, quarterly SLA reports | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/freshdesk) [![Release v0.2.7 · 5d ago: success](badges/freshdesk-release.svg)](https://github.com/Delnegend/freshdesk/actions/workflows/release.yml) |
 | [differ](https://github.com/Delnegend/differ) | Diff sequences of near-identical images into a base plus tiny difference files | [![Go](badges/language-go.svg)](https://github.com/Delnegend/differ) [![Release v1.1.6 · 12d ago: success](badges/differ-release.svg)](https://github.com/Delnegend/differ/actions/workflows/release.yml) |
@@ -45,9 +45,9 @@ Building software I use.
 
 ### Plugins & Extensions
 
-| Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+| Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- | --- |
-| [polycarbonchat](https://github.com/Delnegend/polycarbonchat) | A clean, fast chat client for any Agent Client Protocol (ACP) coding agent, inside VS Code | [![TypeScript](badges/language-typescript.svg)](https://github.com/Delnegend/polycarbonchat) [![Release v0.6.0 · today: success](badges/polycarbonchat-release.svg)](https://github.com/Delnegend/polycarbonchat/actions/workflows/release.yml) [![Open pull requests](badges/polycarbonchat-prs.svg)](https://github.com/Delnegend/polycarbonchat/pulls) |
+| [polycarbonchat](https://github.com/Delnegend/polycarbonchat) | A clean, fast chat client for any Agent Client Protocol (ACP) coding agent, inside VS Code | [![TypeScript](badges/language-typescript.svg)](https://github.com/Delnegend/polycarbonchat) [![Release v0.6.0 · 1d ago: success](badges/polycarbonchat-release.svg)](https://github.com/Delnegend/polycarbonchat/actions/workflows/release.yml) [![Open pull requests](badges/polycarbonchat-prs.svg)](https://github.com/Delnegend/polycarbonchat/pulls) |
 | [opencode-models-discovery](https://github.com/Delnegend/opencode-models-discovery) | OpenCode plugin for discovering OpenAI-compatible models | [![TypeScript](badges/language-typescript.svg)](https://github.com/Delnegend/opencode-models-discovery) [![Release -: unknown](badges/opencode-models-discovery-release.svg)](https://github.com/Delnegend/opencode-models-discovery/actions/workflows/release.yml) |
 | [opencode-mempalace](https://github.com/Delnegend/opencode-mempalace) | OpenCode plugin for MemPalace memory recall | [![TypeScript](badges/language-typescript.svg)](https://github.com/Delnegend/opencode-mempalace) [![Release -: unknown](badges/opencode-mempalace-release.svg)](https://github.com/Delnegend/opencode-mempalace/actions/workflows/release.yml) |
 
