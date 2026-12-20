@@ -17,7 +17,7 @@ Building software I use.
 
 | Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- | --- |
-| [stencil](https://github.com/Delnegend/stencil) | - | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/stencil) [![Release v1.7.1 · 5d ago: success](badges/stencil-release.svg)](https://github.com/Delnegend/stencil/actions/workflows/release.yml) |
+| [stencil](https://github.com/Delnegend/stencil) | - | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/stencil) [![Release v1.7.1 · 6d ago: success](badges/stencil-release.svg)](https://github.com/Delnegend/stencil/actions/workflows/release.yml) |
 | [artefact](https://github.com/Delnegend/artefact) | Remove JPEG compression artefacts with a Rust rewrite of jpeg2png (native CLI + WebGPU/WASM in the browser) | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/artefact) [![Release v1.1.2 · 7d ago: success](badges/artefact-release.svg)](https://github.com/Delnegend/artefact/actions/workflows/release.yml) [![Open issues](badges/artefact-issues.svg)](https://github.com/Delnegend/artefact/issues) |
 | [freshdesk](https://github.com/Delnegend/freshdesk) | Freshdesk API client and CLI in Rust: tickets, TOTP agent login, quarterly SLA reports | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/freshdesk) [![Release v0.2.7 · 7d ago: success](badges/freshdesk-release.svg)](https://github.com/Delnegend/freshdesk/actions/workflows/release.yml) |
 | [differ](https://github.com/Delnegend/differ) | Diff sequences of near-identical images into a base plus tiny difference files | [![Go](badges/language-go.svg)](https://github.com/Delnegend/differ) [![Release v1.1.6 · 14d ago: success](badges/differ-release.svg)](https://github.com/Delnegend/differ/actions/workflows/release.yml) |
@@ -26,7 +26,7 @@ Building software I use.
 
 | Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- | --- |
-| [zero-g](https://github.com/Delnegend/zero-g) | OpenAI-compatible AI gateway for multiple providers. | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/zero-g) [![Release v1.14.2 · 3d ago: success](badges/zero-g-release.svg)](https://github.com/Delnegend/zero-g/actions/workflows/release.yml) [![CI: failure](badges/zero-g-ci.svg)](https://github.com/Delnegend/zero-g/actions/workflows/ci.yml) |
+| [zero-g](https://github.com/Delnegend/zero-g) | OpenAI-compatible AI gateway for multiple providers. | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/zero-g) [![Release v1.14.2 · 3d ago: success](badges/zero-g-release.svg)](https://github.com/Delnegend/zero-g/actions/workflows/release.yml) |
 | [ferrdp](https://github.com/Delnegend/ferrdp) | Pure-Rust Wayland RDP server with hardware H.265/HEVC and H.264 AVC444 video, UDP transport, PipeWire audio, and KDE krdpserverrc compatibility. | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/ferrdp) [![Release v0.2.3 · 4d ago: success](badges/ferrdp-release.svg)](https://github.com/Delnegend/ferrdp/actions/workflows/release.yml) |
 | [headless-brave](https://github.com/Delnegend/headless-brave) | Headless Brave Origin in a container with a built-in noVNC server and Chrome DevTools pre-configured | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/headless-brave) [![Release v0.5.8 · 7d ago: success](badges/headless-brave-release.svg)](https://github.com/Delnegend/headless-brave/actions/workflows/release.yml) |
 | [dpi-proxy](https://github.com/Delnegend/dpi-proxy) | An HTTP proxy for Linux and Windows that helps Steam and other applications bypass network traffic inspection. | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/dpi-proxy) [![Release v0.9.1 · 7d ago: success](badges/dpi-proxy-release.svg)](https://github.com/Delnegend/dpi-proxy/actions/workflows/release.yml) |
@@ -41,7 +41,7 @@ Building software I use.
 
 | Project | Description | Badges&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | --- | --- | --- |
-| [axum-auth-gate](https://github.com/Delnegend/axum-auth-gate) | Basic and OIDC authentication middleware for Axum routers | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/axum-auth-gate) [![Release v0.1.1 · 35d ago: success](badges/axum-auth-gate-release.svg)](https://github.com/Delnegend/axum-auth-gate/actions/workflows/release.yml) [![CI: failure](badges/axum-auth-gate-ci.svg)](https://github.com/Delnegend/axum-auth-gate/actions/workflows/ci.yml) |
+| [axum-auth-gate](https://github.com/Delnegend/axum-auth-gate) | Basic and OIDC authentication middleware for Axum routers | [![Rust](badges/language-rust.svg)](https://github.com/Delnegend/axum-auth-gate) [![Release v0.1.1 · 35d ago: success](badges/axum-auth-gate-release.svg)](https://github.com/Delnegend/axum-auth-gate/actions/workflows/release.yml) |
 
 ### Plugins & Extensions
 
