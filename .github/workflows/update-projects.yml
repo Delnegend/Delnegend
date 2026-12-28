@@ -1,10 +1,10 @@
 name: Update projects tables
 
-# Refreshes project details and badge visibility once an hour.
+# Refreshes project details and badge visibility once a day.
 # Run scripts/maintaining-projects.py by hand to see the same result locally.
 on:
   schedule:
-    - cron: '0 * * * *' # hourly, on the hour
+    - cron: '0 1 * * *' # Daily 01:00 UTC
   workflow_dispatch:
 
 permissions:
