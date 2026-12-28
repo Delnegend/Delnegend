@@ -4,7 +4,7 @@ name: Update projects tables
 # Run scripts/maintaining-projects.py by hand to see the same result locally.
 on:
   schedule:
-    - cron: '0 1 * * *' # Daily 01:00 UTC
+    - cron: '0 22 * * *' # Daily 22:00 UTC, after dependency updates, releases and the Homebrew tap
   workflow_dispatch:
 
 permissions:
