@@ -85,12 +85,12 @@ END = "<!-- maintaining-projects:end -->"
 GROUPS = {
     "Apps": ["artefact", "differ", "freshdesk", "stencil"],
     "Services": [
-        "dpi-proxy", "ferrdp", "hath-server-container", "headless-brave",
+        "dpi-proxy", "ferrdp", "hath-server-container",
         "l4d2-server-container", "mikrotik-mcp-server", "rsRPC",
-        "segotep-digital", "terraria-server-container", "zero-g",
+        "segotep-digital", "zero-g",
     ],
     "Libraries": ["axum-auth-gate"],
-    "Plugins & Extensions": ["opencode-mempalace", "opencode-models-discovery", "polycarbonchat"],
+    "Plugins & Extensions": ["opencode-models-discovery", "polycarbonchat"],
 }
 QUERY = """query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
